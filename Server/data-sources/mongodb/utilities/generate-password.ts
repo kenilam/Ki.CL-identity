@@ -1,6 +1,8 @@
 import bcrypt from 'bcrypt';
 import generator from 'generate-password';
 
+import * as environment from '@/Server/environment.js';
+
 interface GeneratePasswordProps {
   password?: string;
 }
@@ -24,8 +26,7 @@ export async function generatePassword(
       strict: true,
     });
 
-  const saltRounds = Number(process.env.SALT) || 10;
-  const salt = await bcrypt.genSalt(saltRounds);
+  const salt = await bcrypt.genSalt(environment.SALT);
   const hash = await bcrypt.hash(password, salt);
 
   return { password, hash };

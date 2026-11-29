@@ -23,7 +23,6 @@ run.production:
 
 start:
 	@echo ⌛ starting...
-	@test -f .env || cp .env.template .env
 	yarn install && yarn run start
 
 typecheck:
@@ -41,13 +40,9 @@ jwt.key:
 user.guid:
 	@npx tsx Server/scripts/user-guid.ts "$(EMAIL)"
 
-# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
-REGISTRY ?= $(HOME)/.kicl/registry
-
+# This service's record for an api on this machine, at SERVICE_URL, in the registry folder in REGISTRY.
 registry.local:
-	@mkdir -p $(REGISTRY)/services
-	@npx tsx Server/scripts/registry.ts record http://localhost:3120/api > $(REGISTRY)/services/identity.json
-	@echo "wrote $(REGISTRY)/services/identity.json"
+	@npx tsx Server/scripts/registry.ts record
 
 # This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
