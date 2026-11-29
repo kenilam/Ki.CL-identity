@@ -5,10 +5,13 @@ import type {
 } from 'graphql-ws';
 import type { Extra } from 'graphql-ws/use/ws';
 
-import { Users, type IUser } from 'server/data-sources/mongodb/users/model.js';
-import * as accessTokens from 'server/helpers/access-tokens.js';
-import * as cookies from 'server/helpers/cookies.js';
-import type { Authorization } from 'server/helpers/session.js';
+import {
+  Users,
+  type IUser,
+} from '@/Server/data-sources/mongodb/users/model.js';
+import * as accessTokens from '@/Server/helpers/access-tokens.js';
+import * as cookies from '@/Server/helpers/cookies.js';
+import type { Authorization } from '@/Server/helpers/session.js';
 
 export type AuthenticatedUser = Pick<IUser, 'userGUID' | 'email' | 'active'>;
 

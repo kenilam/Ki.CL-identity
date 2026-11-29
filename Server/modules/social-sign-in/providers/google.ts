@@ -1,4 +1,4 @@
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 import type { SocialUserInfo } from './types.js';
 
 interface GoogleUserInfo {

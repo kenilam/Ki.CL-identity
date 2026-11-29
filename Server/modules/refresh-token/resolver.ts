@@ -1,7 +1,7 @@
-import type { Context } from 'server/context/index.js';
-import * as errors from 'server/errors/index.js';
-import * as session from 'server/helpers/session.js';
-import { translate } from 'server/helpers/translate.js';
+import type { Context } from '@/Server/context/index.js';
+import * as errors from '@/Server/errors/index.js';
+import * as session from '@/Server/helpers/session.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 const resolvers = {
   Mutation: {

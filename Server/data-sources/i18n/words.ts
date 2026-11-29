@@ -1,6 +1,6 @@
-import * as i18n from 'server/data-sources/i18n/index.js';
-import { SOURCE } from 'server/helpers/language.js';
-import identity from 'server/locales/en-US/identity.json' with { type: 'json' };
+import * as i18n from '@/Server/data-sources/i18n/index.js';
+import { SOURCE } from '@/Server/helpers/language.js';
+import identity from '@/Server/locales/en-US/identity.json' with { type: 'json' };
 
 const TTL_MS = 60_000;
 const ENGLISH = { identity };

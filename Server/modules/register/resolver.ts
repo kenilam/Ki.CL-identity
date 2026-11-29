@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import { Registrations } from 'server/data-sources/mongodb/registrations/model.js';
-import { Users } from 'server/data-sources/mongodb/users/model.js';
-import { generatePassword } from 'server/data-sources/mongodb/utilities/generate-password.js';
-import type { Context } from 'server/context/index.js';
-import * as errors from 'server/errors/index.js';
-import * as session from 'server/helpers/session.js';
-import { translate } from 'server/helpers/translate.js';
-import { validate } from 'server/helpers/validation/validate.js';
+import { Registrations } from '@/Server/data-sources/mongodb/registrations/model.js';
+import { Users } from '@/Server/data-sources/mongodb/users/model.js';
+import { generatePassword } from '@/Server/data-sources/mongodb/utilities/generate-password.js';
+import type { Context } from '@/Server/context/index.js';
+import * as errors from '@/Server/errors/index.js';
+import * as session from '@/Server/helpers/session.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
 import { RegisterSchema } from './validation.js';
 
 const resolvers = {

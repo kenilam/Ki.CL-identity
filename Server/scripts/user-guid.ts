@@ -8,8 +8,8 @@
  */
 import 'dotenv/config';
 
-import * as database from 'server/data-sources/mongodb/index.js';
-import { Users } from 'server/data-sources/mongodb/users/model.js';
+import * as database from '@/Server/data-sources/mongodb/index.js';
+import { Users } from '@/Server/data-sources/mongodb/users/model.js';
 
 const [email] = process.argv.slice(2);
 

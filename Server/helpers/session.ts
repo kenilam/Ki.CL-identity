@@ -1,7 +1,7 @@
 import {
   Sessions,
   type ISession,
-} from 'server/data-sources/mongodb/sessions/model.js';
+} from '@/Server/data-sources/mongodb/sessions/model.js';
 import * as accessTokens from './access-tokens.js';
 import * as refreshTokens from './refresh-tokens.js';
 import * as tokenExpiry from './token-expiry.js';

@@ -1,9 +1,9 @@
-import type { Context } from 'server/context/index.js';
-import * as errors from 'server/errors/index.js';
-import * as session from 'server/helpers/session.js';
-import { validate } from 'server/helpers/validation/validate.js';
-import { PasswordChanges } from 'server/data-sources/mongodb/password-changes/model.js';
-import { PasswordChangeStatus } from 'server/types/graphql.js';
+import type { Context } from '@/Server/context/index.js';
+import * as errors from '@/Server/errors/index.js';
+import * as session from '@/Server/helpers/session.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
+import { PasswordChanges } from '@/Server/data-sources/mongodb/password-changes/model.js';
+import { PasswordChangeStatus } from '@/Server/types/graphql.js';
 import { complete } from './complete.js';
 import * as confirmable from './confirmable.js';
 import { request } from './request.js';

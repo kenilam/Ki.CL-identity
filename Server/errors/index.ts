@@ -1,5 +1,5 @@
 import { GraphQLError } from 'graphql';
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 const refusal = (code: string, message: string) => {
   return new GraphQLError(message, { extensions: { code } });

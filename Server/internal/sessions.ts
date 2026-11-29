@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import express from 'express';
 
-import * as session from 'server/helpers/session.js';
+import * as session from '@/Server/helpers/session.js';
 
 // Only the gateway reaches these, past Cloud Run's invoker check, and it asks for a new session only after its Turnstile check passed.
 export const sessions = express.Router();

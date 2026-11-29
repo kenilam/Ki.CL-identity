@@ -1,8 +1,8 @@
-import * as notifications from 'server/data-sources/notifications/notify.js';
+import * as notifications from '@/Server/data-sources/notifications/notify.js';
 import {
   PasswordChanges,
   type IPasswordChange,
-} from 'server/data-sources/mongodb/password-changes/model.js';
+} from '@/Server/data-sources/mongodb/password-changes/model.js';
 
 type Change = Pick<IPasswordChange, 'userGUID' | 'passwordChangeGUID'> & {
   context: 'done' | 'failed' | 'waiting';

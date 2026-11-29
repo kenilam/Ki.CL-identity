@@ -1,5 +1,5 @@
-import type { Context } from 'server/context/index.js';
-import * as session from 'server/helpers/session.js';
+import type { Context } from '@/Server/context/index.js';
+import * as session from '@/Server/helpers/session.js';
 
 const resolvers = {
   Mutation: {
