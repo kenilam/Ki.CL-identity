@@ -29,3 +29,5 @@ Thumbs.db
 !.yarn/sdks
 !.yarn/versions
 .pnp.*
+
+.claude/
