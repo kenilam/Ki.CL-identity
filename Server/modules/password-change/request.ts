@@ -8,6 +8,7 @@ import { PasswordChanges } from '@/Server/data-sources/mongodb/password-changes/
 import { Users } from '@/Server/data-sources/mongodb/users/model.js';
 import { generatePassword } from '@/Server/data-sources/mongodb/utilities/generate-password.js';
 import type { AuthenticatedUser } from '@/Server/context/index.js';
+import * as environment from '@/Server/environment.js';
 import * as errors from '@/Server/errors/index.js';
 import { translate } from '@/Server/helpers/translate.js';
 import * as confirmable from './confirmable.js';
@@ -19,19 +20,7 @@ type Request = Pick<AuthenticatedUser, 'email' | 'userGUID'> & {
   input: v.InferOutput<typeof PasswordChangeRequestSchema>;
 };
 
-/** Where the emailed link points: the host's page, which only the deployment knows. */
-function confirmUrl(): string {
-  const url = process.env.MAILER_PASSWORD_CHANGE_URL;
-
-  if (!url) {
-    throw errors.Unavailable(translate('identity', 'error_email_unavailable'));
-  }
-
-  return url;
-}
-
 export async function request({ email, userGUID, input }: Request) {
-  const url = confirmUrl();
   const user = await Users.findOne({ userGUID, active: true }, 'password');
 
   // Checked before anything is sent, so a wrong password costs no email.
@@ -79,7 +68,7 @@ export async function request({ email, userGUID, input }: Request) {
   await gmail.send({
     to: email,
     ...gmail.emails.passwordChangeConfirm({
-      link: `${url}#${passwordChangeGUID}.${secret}`,
+      link: `${environment.MAILER_PASSWORD_CHANGE_URL}#${passwordChangeGUID}.${secret}`,
       minutes: LINK_MS / 60_000,
     }),
   });

@@ -1,8 +1,9 @@
+import * as environment from '@/Server/environment.js';
 import { render, t } from './render.js';
 
 /** Sent from a no-reply address, so it names one that is read when there is one. */
 export const passwordChanged = () => {
-  const contact = process.env.MAILER_CONTACT;
+  const contact = environment.MAILER_CONTACT;
   const subject = t('password_changed_subject');
 
   return {

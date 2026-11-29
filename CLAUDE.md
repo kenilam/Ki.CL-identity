@@ -11,10 +11,10 @@ A Yarn 4 workspace repo with two workspaces, `Server` and `Codegen`. Node >=24.
 ```bash
 yarn install                 # install all workspaces
 yarn codegen                 # regenerate Server/types/graphql.ts from the schema.graphql files
-make run                     # codegen + start Server (tsx watch, NODE_ENV=development) on IDENTITY_SERVER_PORT, 3120
+make run                     # codegen + start Server (tsx watch, NODE_ENV=development) on PORT
 make typecheck               # codegen + tsc --noEmit
 make lint                    # oxlint
-make registry.local          # this service's record in ~/.kicl/registry/services/identity.json, for a local gateway
+make registry.local          # this service's record in the registry folder in REGISTRY, for an api on this machine
 make words                   # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 make jwt.key                 # a new Ed25519 key for JWT_SIGNING_KEY
 make user.guid EMAIL=…       # the userGUID of an account
@@ -35,28 +35,28 @@ Identity owns the accounts and sessions of ki-cl.com and nothing else:
 
 ### Federation
 
-Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the gateway: it reads every service's schema from the registry bucket, never from the service, so the schema is built with `makeExecutableSchema` and has no `_service` or `_entities` fields. `Server/scripts/registry.ts` builds the record named `identity`, with federation's `@link` added to the SDL and `jwks: '/.well-known/jwks.json'`. It prints the record for a local registry (`record <url>`), composes it with every other published record and fails on a root field without the `identity` prefix (`check`), and writes it (`publish`). `cloudbuild.yaml` runs `check` before deploying and `publish` after. The dev registry is `ki-cl-registry-dev` and production's is `ki-cl-registry`.
+Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api: it reads every service's schema from the registry bucket, never from the service, so the schema is built with `makeExecutableSchema` and has no `_service` or `_entities` fields. `Server/scripts/registry.ts` builds the record named `identity`, with federation's `@link` added to the SDL and `jwks: '/.well-known/jwks.json'`. It writes the record to the local registry (`record`), composes it with every other published record and fails on a root field without the `identity` prefix (`check`), and writes it (`publish`). `cloudbuild.yaml` runs `check` before deploying and `publish` after. The bucket comes from the `_REGISTRY_BUCKET` substitution.
 
-Each feature is a folder in `Server/modules/` with its `schema.graphql` and `resolver.ts`; `Server/schema.ts` loads every one, so a new module needs no registration. Types keep the names they had in core (`MePayload`, `PasswordChange`). The gateway refuses a root field without a session unless it is marked `@public` (`Server/modules/auth.graphql`): `identityActivate`, `identityRefreshToken`, `identityRegister`, `identitySignIn` and `identitySocialSignIn`.
+Each feature is a folder in `Server/modules/` with its `schema.graphql` and `resolver.ts`; `Server/schema.ts` loads every one, so a new module needs no registration. Types keep the names they had in core (`MePayload`, `PasswordChange`). The api refuses a root field without a session unless it is marked `@public` (`Server/modules/auth.graphql`): `identityActivate`, `identityRefreshToken`, `identityRegister`, `identitySignIn` and `identitySocialSignIn`.
 
 GraphQL is served at `/api`, over HTTP and over WebSocket (`Server/sockets.ts`), with the Apollo Playground there when `APOLLO_PLAYGROUND=true`.
 
 ### Sessions and tokens
 
-The gateway does every check: Turnstile, the access token, the `@public` marks. Identity is private behind Cloud Run's invoker check, so only the gateway reaches it, and it believes the visitor the gateway forwards. `Server/context/index.ts` reads `sub` from the `access_token` cookie without verifying it, since the gateway already has, and finds the active `User` with that `userGUID`.
+The api does every check: Turnstile, the access token, the `@public` marks. Identity is private behind Cloud Run's invoker check, so only the api reaches it, and it believes the visitor the api forwards. `Server/context/index.ts` reads `sub` from the `access_token` cookie without verifying it, since the api already has, and finds the active `User` with that `userGUID`.
 
-Identity never writes a cookie. A field that changes the session sets `context.authorization`, and `Server/authorization.ts` sends it in the response's `extensions`: the new `access_token`, `refresh_token` and `aud` after `identitySignIn`, `identitySocialSignIn`, `identityRegister`, `identityActivate` and `identityRefreshToken`, or `{ revoke: true }` after `identitySignOut`, `identityPasswordChangeComplete` and `identityDeleteMe`. The gateway turns it into cookies and removes it before the response reaches the browser.
+Identity never writes a cookie. A field that changes the session sets `context.authorization`, and `Server/authorization.ts` sends it in the response's `extensions`: the new `access_token`, `refresh_token` and `aud` after `identitySignIn`, `identitySocialSignIn`, `identityRegister`, `identityActivate` and `identityRefreshToken`, or `{ revoke: true }` after `identitySignOut`, `identityPasswordChangeComplete` and `identityDeleteMe`. The api turns it into cookies and removes it before the response reaches the browser.
 
 The access token is EdDSA, signed with `JWT_SIGNING_KEY` in `Server/helpers/access-tokens.ts`, and lives 15 minutes. Its `kid` is the key's JWK thumbprint. It carries only `sub` (the `userGUID`), `iat` and `exp`, with `typ` `at+jwt`; whether the caller is signed in comes from `users`, not the token. The refresh token is opaque: 32 random bytes, stored only as a SHA-256 hash in `sessions` with a TTL at its 8-day expiry (`Server/helpers/session.ts`, `refresh-tokens.ts`). Each renewal replaces the token in one atomic update, and the copy it replaced still works for 30 seconds, so two tabs renewing at once don't sign each other out. Signing out deletes the session; signing in, activating or registering ends the account's other sessions, and a password change or account deletion ends all of them.
 
-Two routes serve the gateway alone, in `Server/internal/sessions.ts`, JSON in and out:
+Two routes serve the api alone, in `Server/internal/sessions.ts`, JSON in and out:
 
-- `POST /internal/sessions` with `{ replace? }`, a refresh token to delete first, answers a new anonymous token set, `{ access_token, refresh_token, aud: 'anon' }`. The gateway calls it only after its own Turnstile check passed.
+- `POST /internal/sessions` with `{ replace? }`, a refresh token to delete first, answers a new anonymous token set, `{ access_token, refresh_token, aud: 'anon' }`. The api calls it only after its own Turnstile check passed.
 - `POST /internal/sessions/kind` with `{ refresh_token }` answers `{ kind }`: `anon` or `user` for a live session, the 30-second leeway included, and `null` for one that expired or never existed.
 
 ### Account deletion
 
-`identityDeleteMe` checks the password, ends every session, deletes the account's `password_changes` and `registrations`, announces the deletion, and deletes the `users` row last, so a step that fails leaves an account that can be signed in to and deleted again. `Server/data-sources/accounts/index.ts` publishes `{ userGUID, email, at }` with the attribute `event: account-deleted` to the Pub/Sub topic in `ACCOUNTS_TOPIC` (`accounts-dev`, `accounts`). Every service that keeps something per person has a push subscription to its own `POST /internal/accounts/deleted` and deletes what it holds. Locally, with no topic, the same JSON is posted to `/internal/accounts/deleted` on each service in `ACCOUNTS_URLS`, and one that doesn't answer is logged.
+`identityDeleteMe` checks the password, ends every session, deletes the account's `password_changes` and `registrations`, announces the deletion, and deletes the `users` row last, so a step that fails leaves an account that can be signed in to and deleted again. `Server/data-sources/accounts/index.ts` publishes `{ userGUID, email, at }` with the attribute `event: account-deleted` to the Pub/Sub topic in `ACCOUNTS_TOPIC`. Every service that keeps something per person has a push subscription to its own `POST /internal/accounts/deleted` and deletes what it holds. Locally, with no topic, the same JSON is posted to `/internal/accounts/deleted` on each service in `ACCOUNTS_URLS`, and one that doesn't answer is logged.
 
 ### Password changes
 
@@ -76,7 +76,23 @@ Not copy, and left in the code: log lines, script output, errors thrown for deve
 
 ### Environment
 
-Config comes from the environment (`dotenv` locally, see `.env.template`). Locally the port is `IDENTITY_SERVER_PORT`; Cloud Run sets `PORT`. `GRAPHQL_INTROSPECTION` and `APOLLO_PLAYGROUND` are both `false` in production.
+Every value that differs between machines or deployments comes from the environment: `.env` locally, the service's variables on Cloud Run. `.env.template` lists the names and nothing else. `Server/environment.ts` is the only place the server reads them, and it stops at startup with `<NAME> is not set in .env` when one it needs is missing. No value has a default in code.
+
+- `NODE_ENV`: `development` or `production`. `make run` and `make run.production` set it, and so does the Dockerfile.
+- `PORT`: the port identity listens on. Cloud Run sets it.
+- `SERVICE_URL` and `REGISTRY`: read only by `make registry.local`. `SERVICE_URL` is where an api on this machine reaches identity, and `REGISTRY` the registry folder outside every repo that the api reads.
+- `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`: the cluster and the database in it.
+- `JWT_SIGNING_KEY`: the Ed25519 private key in PKCS#8 PEM that signs access tokens, from `make jwt.key`.
+- `SALT`: the bcrypt cost for passwords and secrets.
+- `GRAPHQL_INTROSPECTION` and `APOLLO_PLAYGROUND`: optional. `true` turns on introspection, and the playground at `/api`; empty leaves them off.
+- `MAILER_SERVICE`, `MAILER_USER` and `MAILER_PASSWORD`: optional. The Gmail account the emails are sent from, with an app password rather than the account's own. Without all three, development prints the emails to the console and production refuses to send.
+- `MAILER_FROM`: optional. An address the account may send as, such as a no-reply alias. Empty sends as `MAILER_USER`.
+- `MAILER_CONTACT`: optional. A monitored address the password-changed email tells people to write to. Empty leaves that line out.
+- `MAILER_PASSWORD_CHANGE_URL`: the host's page the password-change email links to.
+- `NOTIFICATIONS_TOPIC` and `NOTIFICATIONS_URL`: optional. The notifications topic in a deployment, or locally a notifications service to post to instead. With neither, no notification is sent.
+- `ACCOUNTS_TOPIC` and `ACCOUNTS_URLS`: optional. The topic a deleted account is announced on in a deployment, or locally the services, comma-separated, that get the same body directly. With neither, no service is told.
+- `I18N_URL`: optional. The Ki.CL-i18n service identity asks for its words and the visitor's languages, and where `make words` sends this repo's English. Empty answers everything in English.
+- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `I18N_URL` is empty. Leave it empty on your machine.
 
 ## Writing
 

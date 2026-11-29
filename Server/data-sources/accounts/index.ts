@@ -1,5 +1,6 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import * as environment from '@/Server/environment.js';
 import type { IUser } from '@/Server/data-sources/mongodb/users/model.js';
 
 /*
@@ -9,8 +10,7 @@ import type { IUser } from '@/Server/data-sources/mongodb/users/model.js';
  * to each service in ACCOUNTS_URLS.
  */
 
-const TOPIC = process.env.ACCOUNTS_TOPIC;
-const LOCAL_URLS = (process.env.ACCOUNTS_URLS ?? '')
+const LOCAL_URLS = (environment.ACCOUNTS_URLS ?? '')
   .split(',')
   .map((url) => {
     return url.trim();
@@ -42,8 +42,8 @@ export async function deleted({
 }: Pick<IUser, 'userGUID' | 'email'>): Promise<void> {
   const event = { userGUID, email, at: new Date().toISOString() };
 
-  if (TOPIC) {
-    topic ??= new pubsub.PubSub().topic(TOPIC);
+  if (environment.ACCOUNTS_TOPIC) {
+    topic ??= new pubsub.PubSub().topic(environment.ACCOUNTS_TOPIC);
     await topic.publishMessage({
       json: event,
       attributes: { event: 'account-deleted' },

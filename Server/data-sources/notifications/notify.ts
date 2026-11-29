@@ -1,5 +1,7 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import * as environment from '@/Server/environment.js';
+
 /*
  * Tells Ki.CL-notifications that work moved on, through its Pub/Sub topic.
  * Identity never reads or writes the notifications itself. A step describes
@@ -22,9 +24,6 @@ interface Step {
   message: Text;
 }
 
-const TOPIC = process.env.NOTIFICATIONS_TOPIC;
-const LOCAL_URL = process.env.NOTIFICATIONS_URL;
-
 /** How each message looks, by its key and context. */
 const LOOKS: Record<string, { level: Level; running: boolean }> = {
   password_change_done: { level: 'confirm', running: false },
@@ -37,18 +36,18 @@ let topic: pubsub.Topic | undefined;
 
 async function send(notice: Record<string, unknown>): Promise<void> {
   try {
-    if (TOPIC) {
-      topic ??= new pubsub.PubSub().topic(TOPIC);
+    if (environment.NOTIFICATIONS_TOPIC) {
+      topic ??= new pubsub.PubSub().topic(environment.NOTIFICATIONS_TOPIC);
       await topic.publishMessage({ json: notice });
       return;
     }
 
-    if (!LOCAL_URL) {
+    if (!environment.NOTIFICATIONS_URL) {
       return;
     }
 
     // The same request Pub/Sub would push, straight to a local service.
-    await fetch(`${LOCAL_URL}/internal/notices`, {
+    await fetch(`${environment.NOTIFICATIONS_URL}/internal/notices`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

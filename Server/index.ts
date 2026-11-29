@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import * as environment from '@/Server/environment.js';
 
 import { createServer } from 'node:http';
 
@@ -21,17 +21,13 @@ import { schema } from './schema.js';
 import * as sockets from './sockets.js';
 import { shutdown } from './shutdown.js';
 
-const PORT =
-  Number(process.env.IDENTITY_SERVER_PORT || process.env.PORT) || 3120;
-const PLAYGROUND = process.env.APOLLO_PLAYGROUND === 'true';
-
 const app = express();
 const httpServer = createServer(app);
 const socket = sockets.listen(httpServer);
 
 const server = new ApolloServer<Context>({
   schema,
-  introspection: process.env.GRAPHQL_INTROSPECTION === 'true',
+  introspection: environment.GRAPHQL_INTROSPECTION,
   includeStacktraceInErrorResponses: process.env.NODE_ENV === 'development',
   plugins: [
     ApolloServerPluginDrainHttpServer({ httpServer }),
@@ -45,7 +41,7 @@ const server = new ApolloServer<Context>({
       },
     },
     authorization,
-    PLAYGROUND
+    environment.APOLLO_PLAYGROUND
       ? ApolloServerPluginLandingPageLocalDefault({ footer: true })
       : ApolloServerPluginLandingPageDisabled(),
   ],
@@ -71,7 +67,7 @@ async function start() {
 
   app.use('/internal/sessions', sessions);
 
-  if (!PLAYGROUND) {
+  if (!environment.APOLLO_PLAYGROUND) {
     app.get('/api', (_request, response) => {
       response.status(404).end();
     });
@@ -89,8 +85,8 @@ async function start() {
     response.status(404).end();
   });
 
-  httpServer.listen(PORT, () => {
-    console.log(`Identity ready at http://localhost:${PORT}/api`);
+  httpServer.listen(environment.PORT, () => {
+    console.log(`Identity ready on port ${environment.PORT}`);
   });
 
   process.once('SIGINT', shutdown({ httpServer, sockets: socket.sockets }));

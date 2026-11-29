@@ -7,6 +7,7 @@ import {
   type JWK,
 } from 'jose';
 
+import * as environment from '@/Server/environment.js';
 import * as tokenExpiry from './token-expiry.js';
 
 const ALGORITHM = 'EdDSA';
@@ -21,7 +22,7 @@ let keys: Promise<Keys> | undefined;
 
 function load(): Promise<Keys> {
   keys ??= (async () => {
-    const privateKey = createPrivateKey(process.env.JWT_SIGNING_KEY!);
+    const privateKey = createPrivateKey(environment.JWT_SIGNING_KEY);
     const publicJwk = await exportJWK(createPublicKey(privateKey));
     const jwk = {
       ...publicJwk,

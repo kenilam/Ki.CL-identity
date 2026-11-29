@@ -1,17 +1,12 @@
 import mongoose from 'mongoose';
 
+import * as environment from '@/Server/environment.js';
+
 const PING_TIMEOUT_MS = 2000;
 
 export async function connect(): Promise<void> {
-  const uri = process.env.MONGODB_ATLAS_URI;
-
-  if (!uri) {
-    throw new Error('MONGODB_ATLAS_URI environment variable is required');
-  }
-
-  // Without a name Mongo uses `test`, which development already holds.
-  const connection = await mongoose.connect(uri, {
-    dbName: process.env.MONGODB_DATABASE || 'test',
+  const connection = await mongoose.connect(environment.MONGODB_ATLAS_URI, {
+    dbName: environment.MONGODB_DATABASE,
     retryWrites: true,
     w: 'majority',
   });

@@ -6,8 +6,6 @@
  * Run: make user.guid EMAIL=someone@example.com
  * MONGODB_DATABASE picks the database.
  */
-import 'dotenv/config';
-
 import * as database from '@/Server/data-sources/mongodb/index.js';
 import { Users } from '@/Server/data-sources/mongodb/users/model.js';
 
