@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
-import * as errors from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
+import * as errors from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 interface Mail {
   to: string;

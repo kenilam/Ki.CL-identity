@@ -2,9 +2,9 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import type * as v from 'valibot';
 
-import { PasswordChanges } from 'server/data-sources/mongodb/password-changes/model.js';
-import * as errors from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
+import { PasswordChanges } from '@/Server/data-sources/mongodb/password-changes/model.js';
+import * as errors from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
 import { COMPLETE_MS } from './status.js';
 import type { PasswordChangeConfirmSchema } from './validation.js';
 

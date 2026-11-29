@@ -1,11 +1,11 @@
 import {
   PasswordChanges,
   type IPasswordChange,
-} from 'server/data-sources/mongodb/password-changes/model.js';
+} from '@/Server/data-sources/mongodb/password-changes/model.js';
 import {
   PasswordChangeStatus,
   type PasswordChange,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import { toResult, type PasswordChangeResult } from './status.js';
 
 const POLL_MS = 2000;

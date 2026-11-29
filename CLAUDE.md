@@ -64,7 +64,7 @@ Two routes serve the gateway alone, in `Server/internal/sessions.ts`, JSON in an
 
 ### Data layer
 
-MongoDB through Mongoose, one folder per collection in `Server/data-sources/mongodb/`. Collections are snake_case plurals, named in each `model.ts`, and every field is camelCase. Path aliases only: `server/*` for `Server/*`, `^/*` for the repo root, never `../`, with the `.js` extension on local imports.
+MongoDB through Mongoose, one folder per collection in `Server/data-sources/mongodb/`. Collections are snake_case plurals, named in each `model.ts`, and every field is camelCase. Path aliases only: `@/*` for the repo root (`@/Server/...`, `@/Codegen/...`), never `../`, with the `.js` extension on local imports.
 
 ### User-facing text
 

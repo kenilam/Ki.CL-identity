@@ -1,8 +1,8 @@
-import type { IPasswordChange } from 'server/data-sources/mongodb/password-changes/model.js';
+import type { IPasswordChange } from '@/Server/data-sources/mongodb/password-changes/model.js';
 import {
   PasswordChangeStatus,
   type PasswordChange,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 
 /** How long the emailed link works. */
 export const LINK_MS = 10 * 60 * 1000;

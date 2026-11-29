@@ -26,7 +26,7 @@ import {
   type ObjectTypeDefinitionNode,
   type ObjectTypeExtensionNode,
 } from 'graphql';
-import { typeDefs } from 'server/type-defs.js';
+import { typeDefs } from '@/Server/type-defs.js';
 
 const NAME = 'identity';
 const PREFIX = 'identity';

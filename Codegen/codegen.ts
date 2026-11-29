@@ -1,9 +1,9 @@
 import type { CodegenConfig } from '@graphql-codegen/cli';
 
 const SCALAR_MAP_SERVER = {
-  DateTime: '^/Codegen/scalars.js#DateTime',
-  EmailAddress: '^/Codegen/scalars.js#EmailAddress',
-  UUID: '^/Codegen/scalars.js#UUID',
+  DateTime: '@/Codegen/scalars.js#DateTime',
+  EmailAddress: '@/Codegen/scalars.js#EmailAddress',
+  UUID: '@/Codegen/scalars.js#UUID',
 };
 
 const config: CodegenConfig = {
@@ -13,7 +13,7 @@ const config: CodegenConfig = {
       plugins: ['typescript', 'typescript-resolvers'],
       config: {
         useIndexSignature: true,
-        contextType: 'server/context/index.js#Context',
+        contextType: '@/Server/context/index.js#Context',
         scalars: SCALAR_MAP_SERVER,
       },
     },

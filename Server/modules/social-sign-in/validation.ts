@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { message } from 'server/helpers/validation/message.js';
+import { message } from '@/Server/helpers/validation/message.js';
 
 export const SocialSignInSchema = v.object({
   provider: v.picklist(['google', 'apple'], message('validation_provider')),

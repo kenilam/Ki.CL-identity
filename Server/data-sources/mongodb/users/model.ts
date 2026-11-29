@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Document } from 'mongoose';
-import { generatePassword } from 'server/data-sources/mongodb/utilities/generate-password.js';
+import { generatePassword } from '@/Server/data-sources/mongodb/utilities/generate-password.js';
 
 export interface IUser extends Document {
   userGUID: string;

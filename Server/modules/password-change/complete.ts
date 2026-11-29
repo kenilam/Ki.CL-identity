@@ -1,12 +1,12 @@
 import type * as v from 'valibot';
 
-import * as gmail from 'server/data-sources/google/gmail/index.js';
-import { PasswordChanges } from 'server/data-sources/mongodb/password-changes/model.js';
-import { Users } from 'server/data-sources/mongodb/users/model.js';
-import type { AuthenticatedUser } from 'server/context/index.js';
-import * as errors from 'server/errors/index.js';
-import * as session from 'server/helpers/session.js';
-import { translate } from 'server/helpers/translate.js';
+import * as gmail from '@/Server/data-sources/google/gmail/index.js';
+import { PasswordChanges } from '@/Server/data-sources/mongodb/password-changes/model.js';
+import { Users } from '@/Server/data-sources/mongodb/users/model.js';
+import type { AuthenticatedUser } from '@/Server/context/index.js';
+import * as errors from '@/Server/errors/index.js';
+import * as session from '@/Server/helpers/session.js';
+import { translate } from '@/Server/helpers/translate.js';
 import * as notify from './notify.js';
 import type { PasswordChangeCompleteSchema } from './validation.js';
 

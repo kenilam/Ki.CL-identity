@@ -1,8 +1,8 @@
-import { Users } from 'server/data-sources/mongodb/users/model.js';
-import type { Context } from 'server/context/index.js';
-import * as errors from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
-import { validate } from 'server/helpers/validation/validate.js';
+import { Users } from '@/Server/data-sources/mongodb/users/model.js';
+import type { Context } from '@/Server/context/index.js';
+import * as errors from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
 import { UpdateMeSchema } from './validation.js';
 
 const resolvers = {
