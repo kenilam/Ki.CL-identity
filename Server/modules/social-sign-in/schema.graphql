@@ -1,0 +1,13 @@
+enum Provider {
+  google
+  apple
+}
+
+type Mutation {
+  identitySocialSignIn(socialSignIn: SocialSignInInput!): Boolean @public
+}
+
+input SocialSignInInput {
+  provider: Provider!
+  token: String!
+}

@@ -1,0 +1,8 @@
+type Mutation {
+  identitySignIn(signIn: SignInInput!): Boolean @public
+}
+
+input SignInInput {
+  email: EmailAddress!
+  password: String!
+}

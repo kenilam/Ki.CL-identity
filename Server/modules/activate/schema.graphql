@@ -1,0 +1,9 @@
+type Mutation {
+  identityActivate(activate: ActivateInput!): Boolean @public
+}
+
+input ActivateInput {
+  registrationGUID: UUID!
+  secret: String!
+  userGUID: UUID!
+}

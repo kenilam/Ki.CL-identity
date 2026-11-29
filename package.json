@@ -1,0 +1,43 @@
+{
+  "name": "ki-cl-identity",
+  "version": "1.0.0",
+  "description": "Ki.CL identity: accounts, sessions and the signing key, as a GraphQL subgraph",
+  "type": "module",
+  "private": true,
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "Server",
+    "Codegen"
+  ],
+  "scripts": {
+    "development": "yarn codegen && NODE_ENV=development tsx watch Server/index.ts",
+    "production": "yarn codegen && NODE_ENV=production tsx Server/index.ts",
+    "start": "yarn run development",
+    "typecheck": "yarn codegen && tsc --noEmit",
+    "lint": "oxlint",
+    "codegen": "yarn workspace codegen run generate"
+  },
+  "author": "Keni Lam",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kenilam/Ki.CL-identity.git"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "26",
+    "@types/ws": "^8.18.1",
+    "oxlint": "^1.76.0",
+    "prettier": "3.9.9",
+    "tsx": "^4.23.1",
+    "typescript": "7"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

@@ -1,0 +1,13 @@
+type Query {
+  identityMe: MePayload
+}
+
+type MePayload {
+  userGUID: UUID
+  email: EmailAddress
+  firstName: String
+  lastName: String
+  avatar: String
+  active: Boolean
+  aud: String
+}

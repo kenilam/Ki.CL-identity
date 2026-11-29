@@ -1,0 +1,66 @@
+type Query {
+  """
+  The signed-in user's request that is still waiting or confirmed, so a reloaded page can pick it up.
+  """
+  identityPasswordChange: PasswordChange
+  """
+  Whether the emailed link can still be confirmed. Any session may ask: the secret is the proof.
+  """
+  identityPasswordChangeLink(
+    passwordChangeLink: PasswordChangeConfirmInput!
+  ): Boolean!
+}
+
+type Mutation {
+  """
+  Checks the current password, keeps the new one hashed, and emails the signed-in user a link to confirm the change.
+  """
+  identityPasswordChangeRequest(
+    passwordChangeRequest: PasswordChangeRequestInput!
+  ): PasswordChange!
+  """
+  Called from the emailed link. Any session may call it: the secret is the proof.
+  """
+  identityPasswordChangeConfirm(
+    passwordChangeConfirm: PasswordChangeConfirmInput!
+  ): Boolean
+  """
+  Sets the password kept with the request, once it has been confirmed.
+  """
+  identityPasswordChangeComplete(
+    passwordChangeComplete: PasswordChangeCompleteInput!
+  ): Boolean
+}
+
+type Subscription {
+  """
+  The request's status now and on every change, until it is confirmed or expires.
+  """
+  identityPasswordChangeUpdated(id: ID!): PasswordChange!
+}
+
+type PasswordChange {
+  id: ID!
+  status: PasswordChangeStatus!
+  expiresAt: DateTime!
+}
+
+enum PasswordChangeStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+}
+
+input PasswordChangeRequestInput {
+  currentPassword: String!
+  password: String!
+}
+
+input PasswordChangeConfirmInput {
+  id: ID!
+  secret: String!
+}
+
+input PasswordChangeCompleteInput {
+  id: ID!
+}

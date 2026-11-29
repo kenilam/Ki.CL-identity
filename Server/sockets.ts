@@ -1,0 +1,34 @@
+import type { Server } from 'node:http';
+
+import {
+  NoSchemaIntrospectionCustomRule,
+  specifiedRules,
+  validate,
+} from 'graphql';
+import { useServer } from 'graphql-ws/use/ws';
+import { WebSocketServer } from 'ws';
+
+import { createWsContext } from './context/index.js';
+import { schema } from './schema.js';
+
+// graphql-ws runs operations against the schema directly, so it ignores Apollo Server's introspection setting.
+const RULES =
+  process.env.GRAPHQL_INTROSPECTION === 'true'
+    ? specifiedRules
+    : [...specifiedRules, NoSchemaIntrospectionCustomRule];
+
+export function listen(httpServer: Server) {
+  const sockets = new WebSocketServer({ server: httpServer, path: '/api' });
+  const cleanup = useServer(
+    {
+      schema,
+      context: createWsContext,
+      validate: (socketSchema, document, rules, options) => {
+        return validate(socketSchema, document, rules ?? RULES, options);
+      },
+    },
+    sockets
+  );
+
+  return { sockets, cleanup };
+}

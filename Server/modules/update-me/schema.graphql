@@ -1,0 +1,8 @@
+type Mutation {
+  identityUpdateMe(updateMe: UpdateMeInput!): Boolean
+}
+
+input UpdateMeInput {
+  firstName: String
+  lastName: String
+}

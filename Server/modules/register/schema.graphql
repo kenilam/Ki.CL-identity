@@ -1,0 +1,10 @@
+type Mutation {
+  identityRegister(register: RegisterInput!): Boolean @public
+}
+
+input RegisterInput {
+  email: EmailAddress!
+  password: String!
+  firstName: String
+  lastName: String
+}

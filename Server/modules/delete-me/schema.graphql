@@ -1,0 +1,7 @@
+type Mutation {
+  identityDeleteMe(deleteMe: DeleteMeInput!): Boolean
+}
+
+input DeleteMeInput {
+  currentPassword: String!
+}
