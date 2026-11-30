@@ -43,7 +43,7 @@ GraphQL is served at `/api`, over HTTP and over WebSocket (`Server/sockets.ts`),
 
 ### Sessions and tokens
 
-The api does every check: Turnstile, the access token, the `@public` marks. Identity checks one thing first: every request and WebSocket upgrade must carry `x-client-key` matching `KICL_CLIENT_KEY`, which the api forwards and sends on its own calls. It is also private behind Cloud Run's invoker check, and it believes the visitor the api forwards. `Server/context/index.ts` reads `sub` from the `access_token` cookie without verifying it, since the api already has, and finds the active `User` with that `userGUID`.
+The api does every check: Turnstile, the access token, the `@public` marks. Identity checks one thing first: every request and WebSocket upgrade must carry `x-client-key` matching `KICL_CLIENT_KEY`, which the api forwards and sends on its own calls. Cloud Run lets anyone reach it, so the key is what keeps it closed, and it believes the visitor the api forwards. `Server/context/index.ts` reads `sub` from the `access_token` cookie without verifying it, since the api already has, and finds the active `User` with that `userGUID`.
 
 Identity never writes a cookie. A field that changes the session sets `context.authorization`, and `Server/authorization.ts` sends it in the response's `extensions`: the new `access_token`, `refresh_token` and `aud` after `identitySignIn`, `identitySocialSignIn`, `identityRegister`, `identityActivate` and `identityRefreshToken`, or `{ revoke: true }` after `identitySignOut`, `identityPasswordChangeComplete` and `identityDeleteMe`. The api turns it into cookies and removes it before the response reaches the browser.
 

@@ -8,6 +8,6 @@ The GraphQL subgraph behind ki-cl.com for accounts and sessions: registration, a
 
 ## Release
 
-A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-identity-develop` trigger, which deploys `ki-cl-identity-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-identity-main` deploys `ki-cl-identity`. Each build checks the schema against the other services in the registry (`Check`), stops if the service lets anyone invoke it (`Private`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`).
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-identity-develop` trigger, which deploys `ki-cl-identity-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-identity-main` deploys `ki-cl-identity`. Each build checks the schema against the other services in the registry (`Check`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`).
 
 The `Words` step runs `scripts/words.mjs`, which sends `Server/locales` to Ki.CL-i18n before the deploy. A failed send doesn't stop the deploy, and the nightly run fills in what's missing. Locally, `make words` sends the same files to `I18N_URL` in `.env`, and `make words.prune` removes keys a release after the code stops reading them.
