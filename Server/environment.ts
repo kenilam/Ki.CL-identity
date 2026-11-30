@@ -35,4 +35,4 @@ export const NOTIFICATIONS_TOPIC = optional('NOTIFICATIONS_TOPIC');
 export const NOTIFICATIONS_URL = optional('NOTIFICATIONS_URL');
 export const ACCOUNTS_TOPIC = optional('ACCOUNTS_TOPIC');
 export const ACCOUNTS_URLS = optional('ACCOUNTS_URLS');
-export const I18N_URL = optional('I18N_URL');
+export const KICL_I18N_URL = optional('KICL_I18N_URL');
