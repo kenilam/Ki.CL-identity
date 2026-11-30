@@ -18,6 +18,7 @@ import { sessions } from './internal/sessions.js';
 import { acceptLanguage } from './middleware/accept-language.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { schema } from './schema.js';
+import * as clientKey from './client-key.js';
 import * as sockets from './sockets.js';
 import { shutdown } from './shutdown.js';
 
@@ -52,6 +53,8 @@ async function start() {
   // The server's own messages are read from memory, so the strings are loaded before it answers.
   await words.load();
   await server.start();
+
+  app.use(clientKey.check);
 
   app.get('/health', async (_request, response) => {
     const up = await database.pingPrimary();

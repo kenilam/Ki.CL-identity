@@ -43,7 +43,7 @@ GraphQL is served at `/api`, over HTTP and over WebSocket (`Server/sockets.ts`),
 
 ### Sessions and tokens
 
-The api does every check: Turnstile, the access token, the `@public` marks. Identity is private behind Cloud Run's invoker check, so only the api reaches it, and it believes the visitor the api forwards. `Server/context/index.ts` reads `sub` from the `access_token` cookie without verifying it, since the api already has, and finds the active `User` with that `userGUID`.
+The api does every check: Turnstile, the access token, the `@public` marks. Identity checks one thing first: every request and WebSocket upgrade must carry `x-client-key` matching `KICL_CLIENT_KEY`, which the api forwards and sends on its own calls. It is also private behind Cloud Run's invoker check, and it believes the visitor the api forwards. `Server/context/index.ts` reads `sub` from the `access_token` cookie without verifying it, since the api already has, and finds the active `User` with that `userGUID`.
 
 Identity never writes a cookie. A field that changes the session sets `context.authorization`, and `Server/authorization.ts` sends it in the response's `extensions`: the new `access_token`, `refresh_token` and `aud` after `identitySignIn`, `identitySocialSignIn`, `identityRegister`, `identityActivate` and `identityRefreshToken`, or `{ revoke: true }` after `identitySignOut`, `identityPasswordChangeComplete` and `identityDeleteMe`. The api turns it into cookies and removes it before the response reaches the browser.
 
@@ -84,6 +84,7 @@ Every value that differs between machines or deployments comes from the environm
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`: the cluster and the database in it.
 - `JWT_SIGNING_KEY`: the Ed25519 private key in PKCS#8 PEM that signs access tokens, from `make jwt.key`.
 - `SALT`: the bcrypt cost for passwords and secrets.
+- `KICL_CLIENT_KEY`: the key every request and WebSocket upgrade must carry in `x-client-key` (`Server/client-key.ts`), and the one identity sends to i18n and, locally, to the services it tells of a deleted account or a notice. Each environment has its own; locally it's the same value as the services and hosts on this machine. The deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution.
 - `GRAPHQL_INTROSPECTION` and `APOLLO_PLAYGROUND`: optional. `true` turns on introspection, and the playground at `/api`; empty leaves them off.
 - `MAILER_SERVICE`, `MAILER_USER` and `MAILER_PASSWORD`: optional. The Gmail account the emails are sent from, with an app password rather than the account's own. Without all three, development prints the emails to the console and production refuses to send.
 - `MAILER_FROM`: optional. An address the account may send as, such as a no-reply alias. Empty sends as `MAILER_USER`.

@@ -6,9 +6,10 @@ import {
   validate,
 } from 'graphql';
 import { useServer } from 'graphql-ws/use/ws';
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, type VerifyClientCallbackSync } from 'ws';
 
 import { createWsContext } from './context/index.js';
+import * as clientKey from '@/Server/client-key.js';
 import * as environment from '@/Server/environment.js';
 import { schema } from './schema.js';
 
@@ -18,7 +19,13 @@ const RULES = environment.GRAPHQL_INTROSPECTION
   : [...specifiedRules, NoSchemaIntrospectionCustomRule];
 
 export function listen(httpServer: Server) {
-  const sockets = new WebSocketServer({ server: httpServer, path: '/api' });
+  const sockets = new WebSocketServer({
+    server: httpServer,
+    path: '/api',
+    verifyClient: ({ req }: Parameters<VerifyClientCallbackSync>[0]) => {
+      return clientKey.matches(req);
+    },
+  });
   const cleanup = useServer(
     {
       schema,

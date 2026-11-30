@@ -19,6 +19,7 @@ export const MONGODB_ATLAS_URI = required('MONGODB_ATLAS_URI');
 export const MONGODB_DATABASE = required('MONGODB_DATABASE');
 export const JWT_SIGNING_KEY = required('JWT_SIGNING_KEY');
 export const SALT = Number(required('SALT'));
+export const KICL_CLIENT_KEY = required('KICL_CLIENT_KEY');
 export const MAILER_PASSWORD_CHANGE_URL = required(
   'MAILER_PASSWORD_CHANGE_URL'
 );
