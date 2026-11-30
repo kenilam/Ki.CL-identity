@@ -19,7 +19,7 @@ export interface Context {
   cookies: ReturnType<typeof cookies.parse>;
   tokenPayload: Pick<IUser, 'userGUID'> | null;
   user: AuthenticatedUser | null;
-  /** Sent to the gateway in the response's `extensions`, which sets the cookies from it. */
+  /** Sent to the api in the response's `extensions`, which sets the cookies from it. */
   authorization: Authorization | null;
 }
 

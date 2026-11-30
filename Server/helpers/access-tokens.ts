@@ -53,7 +53,7 @@ export async function sign(sub: string): Promise<string> {
     .sign(privateKey);
 }
 
-// The gateway verified the token before forwarding it, so it is only read here.
+// The api verified the token before forwarding it, so it is only read here.
 export function subject(token: string | undefined): string | null {
   if (!token) {
     return null;
