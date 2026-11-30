@@ -34,7 +34,7 @@ Identity owns the accounts and sessions of ki-cl.com and nothing else:
 
 ### Federation
 
-Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api, and it composes identity from the schema identity answers itself: Apollo Federation's `{ _service { sdl } }` on `/api`, behind the client key. `Server/schema.ts` declares that field and answers the SDL, which is the module types with federation's `@link` header and leaves `_service` out. A standalone page's api reads it the same way, from `KICL_IDENTITY_URL`, so dev's identity serves this machine as it is.
+Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api, and it composes identity from the schema identity answers itself: Apollo Federation's `{ _service { sdl } }` on `/api`, behind the client key. `Server/federation.ts` declares that field and answers the SDL, which is the module types with federation's `@link` header and leaves `_service` out. A standalone page's api reads it the same way, from `KICL_IDENTITY_URL`, so dev's identity serves this machine as it is.
 
 Each feature is a folder in `Server/modules/` with its `schema.graphql` and `resolver.ts`; `Server/schema.ts` loads every one, so a new module needs no registration. Types keep the names they had in core (`MePayload`, `PasswordChange`). The api refuses a root field without a session unless it is marked `@public` (`Server/modules/auth.graphql`): `identityActivate`, `identityRefreshToken`, `identityRegister`, `identitySignIn` and `identitySocialSignIn`.
 
