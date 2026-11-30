@@ -1,5 +1,6 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import * as clientKey from '@/Server/client-key.js';
 import * as environment from '@/Server/environment.js';
 
 /*
@@ -49,7 +50,10 @@ async function send(notice: Record<string, unknown>): Promise<void> {
     // The same request Pub/Sub would push, straight to a local service.
     await fetch(`${environment.NOTIFICATIONS_URL}/internal/notices`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
+      },
       body: JSON.stringify({
         message: {
           data: Buffer.from(JSON.stringify(notice)).toString('base64'),

@@ -1,5 +1,6 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import * as clientKey from '@/Server/client-key.js';
 import * as environment from '@/Server/environment.js';
 import type { IUser } from '@/Server/data-sources/mongodb/users/model.js';
 
@@ -24,7 +25,10 @@ async function post(url: string, body: string): Promise<void> {
   try {
     const response = await fetch(new URL(PATH, url), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
+      },
       body,
     });
 
