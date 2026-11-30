@@ -15,7 +15,7 @@ make run                     # codegen + start Server (tsx watch, NODE_ENV=devel
 make typecheck               # codegen + tsc --noEmit
 make lint                    # oxlint
 make registry.local          # this service's record in the registry folder in REGISTRY, for an api on this machine
-make words                   # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
+make words                   # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
 make jwt.key                 # a new Ed25519 key for JWT_SIGNING_KEY
 make user.guid EMAIL=…       # the userGUID of an account
 ```
@@ -68,7 +68,7 @@ MongoDB through Mongoose, one folder per collection in `Server/data-sources/mong
 
 ### User-facing text
 
-No sentence a person reads is written in the code. Errors, validation messages and the emails' words are in `Server/locales/en-US/identity.json` and reach [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n) when identity deploys (the `Words` step), or with `make words` locally. `translate('identity', key, values?)` in `Server/helpers/translate.ts` reads a string, synchronously, from the translations `Server/data-sources/i18n/words.ts` keeps in memory, and from the JSON file for English or a key Ki.CL-i18n doesn't have yet. It follows i18next for `{{name}}` values, `context`, plural forms and `$t(other_key)`. In a valibot schema use `message('validation_email')`; in an email template, `t('key')`. The request's `Accept-Language` header picks the language (`Server/middleware/accept-language.ts`, answered by Ki.CL-i18n at `I18N_URL`).
+No sentence a person reads is written in the code. Errors, validation messages and the emails' words are in `Server/locales/en-US/identity.json` and reach [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n) when identity deploys (the `Words` step), or with `make words` locally. `translate('identity', key, values?)` in `Server/helpers/translate.ts` reads a string, synchronously, from the translations `Server/data-sources/i18n/words.ts` keeps in memory, and from the JSON file for English or a key Ki.CL-i18n doesn't have yet. It follows i18next for `{{name}}` values, `context`, plural forms and `$t(other_key)`. In a valibot schema use `message('validation_email')`; in an email template, `t('key')`. The request's `Accept-Language` header picks the language (`Server/middleware/accept-language.ts`, answered by Ki.CL-i18n at `KICL_I18N_URL`).
 
 To add a string, add a key to `identity.json`, keeping the keys sorted and lower case with underscores, and read it where the message is produced, on each call. To remove one, run `make words.prune` a release after the one that stops reading it.
 
@@ -92,8 +92,8 @@ Every value that differs between machines or deployments comes from the environm
 - `MAILER_PASSWORD_CHANGE_URL`: the host's page the password-change email links to.
 - `NOTIFICATIONS_TOPIC` and `NOTIFICATIONS_URL`: optional. The notifications topic in a deployment, or locally a notifications service to post to instead. With neither, no notification is sent.
 - `ACCOUNTS_TOPIC` and `ACCOUNTS_URLS`: optional. The topic a deleted account is announced on in a deployment, or locally the services, comma-separated, that get the same body directly. With neither, no service is told.
-- `I18N_URL`: optional. The Ki.CL-i18n service identity asks for its words and the visitor's languages, and where `make words` sends this repo's English. Empty answers everything in English.
-- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `I18N_URL` is empty. Leave it empty on your machine.
+- `KICL_I18N_URL`: optional. The Ki.CL-i18n service identity asks for its words and the visitor's languages, and where `make words` sends this repo's English. Empty answers everything in English.
+- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `KICL_I18N_URL` is empty. Leave it empty on your machine.
 
 ## Writing
 
