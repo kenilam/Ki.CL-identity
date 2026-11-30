@@ -14,7 +14,6 @@ yarn codegen                 # regenerate Server/types/graphql.ts from the schem
 make run                     # codegen + start Server (tsx watch, NODE_ENV=development) on PORT
 make typecheck               # codegen + tsc --noEmit
 make lint                    # oxlint
-make registry.local          # this service's record in the registry folder in REGISTRY, for an api on this machine
 make words                   # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
 make jwt.key                 # a new Ed25519 key for JWT_SIGNING_KEY
 make user.guid EMAIL=…       # the userGUID of an account
@@ -35,7 +34,7 @@ Identity owns the accounts and sessions of ki-cl.com and nothing else:
 
 ### Federation
 
-Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api: it reads every service's schema from the registry bucket, never from the service, so the schema is built with `makeExecutableSchema` and has no `_service` or `_entities` fields. `Server/scripts/registry.ts` builds the record named `identity`, with federation's `@link` added to the SDL and `jwks: '/.well-known/jwks.json'`. It writes the record to the local registry (`record`), composes it with every other published record and fails on a root field without the `identity` prefix (`check`), and writes it (`publish`). `cloudbuild.yaml` runs `check` before deploying and `publish` after. The bucket comes from the `_REGISTRY_BUCKET` substitution.
+Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api, and it composes identity from the schema identity answers itself: Apollo Federation's `{ _service { sdl } }` on `/api`, behind the client key. `Server/schema.ts` declares that field and answers the SDL, which is the module types with federation's `@link` header and leaves `_service` out. A standalone page's api reads it the same way, from `KICL_IDENTITY_URL`, so dev's identity serves this machine as it is.
 
 Each feature is a folder in `Server/modules/` with its `schema.graphql` and `resolver.ts`; `Server/schema.ts` loads every one, so a new module needs no registration. Types keep the names they had in core (`MePayload`, `PasswordChange`). The api refuses a root field without a session unless it is marked `@public` (`Server/modules/auth.graphql`): `identityActivate`, `identityRefreshToken`, `identityRegister`, `identitySignIn` and `identitySocialSignIn`.
 
@@ -80,7 +79,6 @@ Every value that differs between machines or deployments comes from the environm
 
 - `NODE_ENV`: `development` or `production`. `make run` and `make run.production` set it, and so does the Dockerfile.
 - `PORT`: the port identity listens on. Cloud Run sets it.
-- `SERVICE_URL` and `REGISTRY`: read only by `make registry.local`. `SERVICE_URL` is where an api on this machine reaches identity, and `REGISTRY` the registry folder outside every repo that the api reads.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`: the cluster and the database in it.
 - `JWT_SIGNING_KEY`: the Ed25519 private key in PKCS#8 PEM that signs access tokens, from `make jwt.key`.
 - `SALT`: the bcrypt cost for passwords and secrets.
@@ -92,8 +90,7 @@ Every value that differs between machines or deployments comes from the environm
 - `MAILER_PASSWORD_CHANGE_URL`: the host's page the password-change email links to.
 - `NOTIFICATIONS_TOPIC` and `NOTIFICATIONS_URL`: optional. The notifications topic in a deployment, or locally a notifications service to post to instead. With neither, no notification is sent.
 - `ACCOUNTS_TOPIC` and `ACCOUNTS_URLS`: optional. The topic a deleted account is announced on in a deployment, or locally the services, comma-separated, that get the same body directly. With neither, no service is told.
-- `KICL_I18N_URL`: optional. The Ki.CL-i18n service identity asks for its words and the visitor's languages, and where `make words` sends this repo's English. Empty answers everything in English.
-- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `KICL_I18N_URL` is empty. Leave it empty on your machine.
+- `KICL_I18N_URL`: optional. The Ki.CL-i18n service identity asks for its words and the visitor's languages, and where `make words` sends this repo's English. Empty answers everything in English. The deploy's `Words` step takes it from the `_I18N_URL` substitution.
 
 ## Writing
 
