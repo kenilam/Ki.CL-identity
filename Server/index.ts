@@ -54,13 +54,13 @@ async function start() {
   await words.load();
   await server.start();
 
-  app.use(clientKey.check);
-
   app.get('/health', async (_request, response) => {
     const up = await database.pingPrimary();
 
     response.status(up ? 200 : 503).json({ status: up ? 'ok' : 'unavailable' });
   });
+
+  app.use(clientKey.check);
 
   app.get('/.well-known/jwks.json', async (_request, response) => {
     response
