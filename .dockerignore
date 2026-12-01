@@ -13,6 +13,7 @@ node_modules
 .claude
 
 # Build output, regenerated during the image build.
+Server/dist
 Server/types/graphql.ts
 
 *.log
