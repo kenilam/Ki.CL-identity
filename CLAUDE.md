@@ -21,6 +21,8 @@ make user.guid EMAIL=…       # the userGUID of an account
 
 There is no test runner. Verification is `make typecheck` and `make lint`. Run `yarn codegen` after editing a `Server/modules/**/*.graphql` file.
 
+The image bundles the server with esbuild (`yarn build:server`, into `Server/dist/index.js`) and starts it with `node` alone, so no yarn or tsx process runs beside it. Server scripts run from the repo root, and the server opens its files by paths from there, because inside the bundle every module's `import.meta.url` is the bundle's own.
+
 ## What it owns
 
 Identity owns the accounts and sessions of ki-cl.com and nothing else:
@@ -36,7 +38,7 @@ Identity owns the accounts and sessions of ki-cl.com and nothing else:
 
 Identity is a subgraph, like Ki.CL-core. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api, and it composes identity from the schema identity answers itself: Apollo Federation's `{ _service { sdl } }` on `/api`, behind the client key. `Server/federation.ts` declares that field and answers the SDL, which is the module types with federation's `@link` header and leaves `_service` out. A standalone page's api reads it the same way, from `KICL_IDENTITY_URL`, so dev's identity serves this machine as it is.
 
-Each feature is a folder in `Server/modules/` with its `schema.graphql` and `resolver.ts`; `Server/schema.ts` loads every one, so a new module needs no registration. Types keep the names they had in core (`MePayload`, `PasswordChange`). The api refuses a root field without a session unless it is marked `@public` (`Server/modules/auth.graphql`): `identityActivate`, `identityRefreshToken`, `identityRegister`, `identitySignIn` and `identitySocialSignIn`.
+Each feature is a folder in `Server/modules/` with its `schema.graphql` and `resolver.ts`. `Server/type-defs.ts` loads every `schema.graphql`. A new module adds its resolver to `Server/schema.ts`, and the server won't start while a root field has no resolver. Resolvers aren't found by a glob at runtime, because the bundle holds only the modules that are imported. Types keep the names they had in core (`MePayload`, `PasswordChange`). The api refuses a root field without a session unless it is marked `@public` (`Server/modules/auth.graphql`): `identityActivate`, `identityRefreshToken`, `identityRegister`, `identitySignIn` and `identitySocialSignIn`.
 
 GraphQL is served at `/api`, over HTTP and over WebSocket (`Server/sockets.ts`), with the Apollo Playground there when `APOLLO_PLAYGROUND=true`.
 
