@@ -49,7 +49,6 @@ export type Mutation = {
   identityPasswordChangeConfirm?: Maybe<Scalars['Boolean']['output']>;
   /** Checks the current password, keeps the new one hashed, and emails the signed-in user a link to confirm the change. */
   identityPasswordChangeRequest: PasswordChange;
-  identityRefreshToken?: Maybe<Scalars['Boolean']['output']>;
   identityRegister?: Maybe<Scalars['Boolean']['output']>;
   identitySignIn?: Maybe<Scalars['Boolean']['output']>;
   identitySignOut?: Maybe<Scalars['Boolean']['output']>;
@@ -331,7 +330,6 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   identityPasswordChangeComplete?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationIdentityPasswordChangeCompleteArgs, 'passwordChangeComplete'>>;
   identityPasswordChangeConfirm?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationIdentityPasswordChangeConfirmArgs, 'passwordChangeConfirm'>>;
   identityPasswordChangeRequest?: Resolver<ResolversTypes['PasswordChange'], ParentType, ContextType, RequireFields<MutationIdentityPasswordChangeRequestArgs, 'passwordChangeRequest'>>;
-  identityRefreshToken?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   identityRegister?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationIdentityRegisterArgs, 'register'>>;
   identitySignIn?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationIdentitySignInArgs, 'signIn'>>;
   identitySignOut?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;

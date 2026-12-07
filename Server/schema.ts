@@ -7,7 +7,6 @@ import * as activate from './modules/activate/resolver.js';
 import * as deleteMe from './modules/delete-me/resolver.js';
 import * as me from './modules/me/resolver.js';
 import * as passwordChange from './modules/password-change/resolver.js';
-import * as refreshToken from './modules/refresh-token/resolver.js';
 import * as register from './modules/register/resolver.js';
 import * as signIn from './modules/sign-in/resolver.js';
 import * as signOut from './modules/sign-out/resolver.js';
@@ -31,7 +30,6 @@ export const schema = makeExecutableSchema({
     deleteMe.resolvers,
     me.resolvers,
     passwordChange.resolvers,
-    refreshToken.resolvers,
     register.resolvers,
     signIn.resolvers,
     signOut.resolvers,
