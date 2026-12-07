@@ -1,20 +1,24 @@
 import type { ApolloServerPlugin } from '@apollo/server';
 
 import type { Context } from './context/index.js';
+import * as cookies from './helpers/cookies.js';
 
-// Identity never writes a cookie: the api sets them from this and removes it before the response reaches the browser.
+// Appended on the Express response, since Apollo's header map would join several Set-Cookie lines into one.
 export const authorization: ApolloServerPlugin<Context> = {
   async requestDidStart() {
     return {
-      async willSendResponse({ contextValue, response }) {
-        if (!contextValue.authorization || response.body.kind !== 'single') {
+      async willSendResponse({ contextValue }) {
+        if (!contextValue.authorization) {
           return;
         }
 
-        response.body.singleResult.extensions = {
-          ...response.body.singleResult.extensions,
-          authorization: contextValue.authorization,
-        };
+        contextValue.response?.append(
+          'Set-Cookie',
+          cookies.set({
+            authorization: contextValue.authorization,
+            secure: contextValue.secure,
+          })
+        );
       },
     };
   },

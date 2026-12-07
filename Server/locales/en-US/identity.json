@@ -16,8 +16,6 @@
   "error_password_link_cooldown": "A link was just sent. Wait a minute before asking for another.",
   "error_password_link_expired": "This link has expired or was already used.",
   "error_password_unchanged": "The new password must be different from the current one.",
-  "error_refresh_token_invalid": "Refresh token expired or invalid",
-  "error_refresh_token_missing": "Refresh token not found",
   "error_registration_not_found": "Registration not found",
   "error_unauthenticated": "Authentication required",
   "error_user_not_found": "User not found",

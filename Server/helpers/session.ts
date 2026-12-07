@@ -79,17 +79,6 @@ export async function renew(
   });
 }
 
-export async function kind(
-  refreshToken: string
-): Promise<Owner['kind'] | null> {
-  const record = await Sessions.findOne(
-    refreshTokens.live(refreshToken),
-    'kind'
-  ).lean();
-
-  return record?.kind ?? null;
-}
-
 export async function end(refreshToken: string | undefined): Promise<void> {
   if (!refreshToken) {
     return;
