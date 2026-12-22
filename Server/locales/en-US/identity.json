@@ -3,7 +3,7 @@
   "error_account_active": "This account is already active.",
   "error_account_exists": "There’s already an account with this email. Sign in instead.",
   "error_account_inactive": "This account isn’t active yet. Use the contact form to ask for it to be activated.",
-  "error_activation_secret": "This activation link isn’t valid.",
+  "error_activation_secret": "This activation link isn’t valid. Use the contact form to ask for the account to be activated.",
   "error_apple_email": "The email on this Apple account isn’t verified. Verify it with Apple, then sign in again.",
   "error_apple_identity": "Couldn’t sign you in with Apple. $t(try_again_later)",
   "error_credentials": "The email or password isn’t right.",
