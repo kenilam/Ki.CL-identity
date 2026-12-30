@@ -20,7 +20,7 @@
     "graphql-ws": "^6.2.0",
     "jose": "^6.2.18",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.8.1",
+    "mongoose": "^9.13.7",
     "nodemailer": "^10.0.14",
     "pug": "^3.0.4",
     "valibot": "^1.4.2",
