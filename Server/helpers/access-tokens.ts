@@ -10,7 +10,7 @@ import {
 import * as environment from '@/Server/environment.js';
 import * as tokenExpiry from './token-expiry.js';
 
-const ALGORITHM = 'EdDSA';
+const ALGORITHM = 'ES384';
 const TYPE = 'at+jwt';
 
 interface Keys {

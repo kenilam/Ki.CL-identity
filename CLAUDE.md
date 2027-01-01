@@ -15,7 +15,7 @@ make run                     # codegen + start Server (tsx watch, NODE_ENV=devel
 make typecheck               # codegen + tsc --noEmit
 make lint                    # oxlint
 make words                   # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
-make jwt.key                 # a new Ed25519 key for JWT_SIGNING_KEY
+make jwt.key                 # a new P-384 key for JWT_SIGNING_KEY
 make user.guid EMAIL=…       # the userGUID of an account
 ```
 
@@ -48,7 +48,7 @@ The api does every check: Turnstile, the access token, the `@public` marks. Iden
 
 Identity owns the session cookies: which ones the browser holds, how long each lasts and their attributes, and it writes them in its own `Set-Cookie` headers, which every api passes on from identity alone (`Server/helpers/cookies.ts`). A field that changes the session sets `context.authorization`, and `Server/authorization.ts` writes it on the Express response: the new `access_token`, `refresh_token` and `aud` after `identitySignIn`, `identitySocialSignIn`, `identityRegister` and `identityActivate`, or all three cleared after `identitySignOut`, `identityPasswordChangeComplete` and `identityDeleteMe`. The access token's cookie lasts as long as the token, the refresh token's as long as its session, and `aud`, the one the page reads, 400 days. The api forwards the scheme the browser reached it on as `Forwarded: proto=…`; over https the cookies are `Secure` and `SameSite=Strict`, and over plain http, such as a unit's page on this machine, `SameSite=Lax` without `Secure`. An operation on a WebSocket can't change the session.
 
-The access token is EdDSA, signed with `JWT_SIGNING_KEY` in `Server/helpers/access-tokens.ts`, and lives 15 minutes. Its `kid` is the key's JWK thumbprint. It carries only `sub` (the `userGUID`), `iat` and `exp`, with `typ` `at+jwt`; whether the caller is signed in comes from `users`, not the token. The refresh token is opaque: 32 random bytes, stored only as a SHA-256 hash in `sessions` with a TTL at its 8-day expiry (`Server/helpers/session.ts`, `refresh-tokens.ts`). Each renewal replaces the token in one atomic update, and the copy it replaced still works for 30 seconds, so two tabs renewing at once don't sign each other out. Signing out deletes the session; signing in, activating or registering ends the account's other sessions, and a password change or account deletion ends all of them.
+The access token is ES384, signed with `JWT_SIGNING_KEY` in `Server/helpers/access-tokens.ts`, and lives 15 minutes. Its `kid` is the key's JWK thumbprint. It carries only `sub` (the `userGUID`), `iat` and `exp`, with `typ` `at+jwt`; whether the caller is signed in comes from `users`, not the token. The refresh token is opaque: 32 random bytes, stored only as a SHA-256 hash in `sessions` with a TTL at its 8-day expiry (`Server/helpers/session.ts`, `refresh-tokens.ts`). Each renewal replaces the token in one atomic update, and the copy it replaced still works for 30 seconds, so two tabs renewing at once don't sign each other out. Signing out deletes the session; signing in, activating or registering ends the account's other sessions, and a password change or account deletion ends all of them.
 
 Two routes serve the api's `/api/session` alone, in `Server/internal/sessions.ts`. The api verifies the access token and sends the browser's cookies and scheme on:
 
@@ -82,7 +82,7 @@ Every value that differs between machines or deployments comes from the environm
 - `NODE_ENV`: `development` or `production`. `make run` and `make run.production` set it, and so does the Dockerfile.
 - `PORT`: the port identity listens on. Cloud Run sets it.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`: the cluster and the database in it.
-- `JWT_SIGNING_KEY`: the Ed25519 private key in PKCS#8 PEM that signs access tokens, from `make jwt.key`.
+- `JWT_SIGNING_KEY`: the P-384 private key in PKCS#8 PEM that signs access tokens, from `make jwt.key`.
 - `SALT`: the bcrypt cost for passwords and secrets.
 - `KICL_CLIENT_KEY`: the key every request and WebSocket upgrade must carry in `x-client-key` (`Server/client-key.ts`), and the one identity sends to i18n and, locally, to the services it tells of a deleted account or a notice. Each environment has its own; locally it's the same value as the services and hosts on this machine. The deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution.
 - `GRAPHQL_INTROSPECTION` and `APOLLO_PLAYGROUND`: optional. `true` turns on introspection, and the playground at `/api`; empty leaves them off.

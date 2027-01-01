@@ -30,10 +30,10 @@ typecheck:
 	yarn run typecheck
 	@echo done
 
-# A new Ed25519 key for JWT_SIGNING_KEY, printed as PKCS#8 PEM. Pipe it into
+# A new P-384 key for JWT_SIGNING_KEY, printed as PKCS#8 PEM. Pipe it into
 # Secret Manager rather than the terminal: make jwt.key | gcloud secrets versions add jwt-signing-key --data-file=-
 jwt.key:
-	@node -e "process.stdout.write(require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }))"
+	@node -e "process.stdout.write(require('node:crypto').generateKeyPairSync('ec', { namedCurve: 'P-384' }).privateKey.export({ type: 'pkcs8', format: 'pem' }))"
 
 # The userGUID of the account with this email, for a service that is given one by hand,
 # such as core's make portfolio.grant. MONGODB_DATABASE=production picks the production database.
